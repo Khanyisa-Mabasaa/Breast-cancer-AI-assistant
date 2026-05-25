@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breast Cancer AI Assistant</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Health-tech ML dashboard</p>
+      <h1>Breast Cancer AI Assistant</h1>
+    </div>
+    <div class="status-pill {{ 'ready' if model_ready else 'not-ready' }}">
+      {{ 'Model ready' if model_ready else 'Train model first' }}
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="panel hero-panel">
+      <div>
+        <h2>Prediction Workspace</h2>
+        <p>{{ disclaimer }}</p>
+      </div>
+      <div class="metric-grid">
+        <div class="metric">
+          <span>Accuracy</span>
+          <strong id="accuracyValue">
+            {% if metadata.accuracy %}{{ (metadata.accuracy * 100) | round(1) }}%{% else %}--{% endif %}
+          </strong>
+        </div>
+        <div class="metric">
+          <span>Model</span>
+          <strong>{{ metadata.model_type or '1D CNN' }}</strong>
+        </div>
+        <div class="metric">
+          <span>Features</span>
+          <strong>{{ feature_names | length }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel form-panel">
+        <div class="section-heading">
+          <h2>Manual Diagnosis Values</h2>
+          <button id="fillSampleBtn" type="button">Use sample values</button>
+        </div>
+        <form id="predictionForm" class="feature-form">
+          {% for feature in feature_names %}
+          <label>
+            <span>{{ feature }}</span>
+            <input
+              type="number"
+              step="any"
+              name="{{ feature }}"
+              placeholder="{{ feature_defaults[feature] }}"
+              value="{{ feature_defaults[feature] }}"
+              required
+            />
+          </label>
+          {% endfor %}
+          <button class="primary-button" type="submit">Predict</button>
+        </form>
+      </div>
+
+      <aside class="side-stack">
+        <div class="panel upload-panel">
+          <h2>CSV Upload</h2>
+          <p>Upload a CSV with the 30 breast cancer feature columns.</p>
+          <form id="uploadForm">
+            <input id="csvFile" type="file" accept=".csv" required />
+            <button class="secondary-button" type="submit">Upload and predict</button>
+          </form>
+          <a class="sample-link" href="/uploads/sample_breast_cancer_features.csv">Sample CSV is created after training</a>
+        </div>
+
+        <div class="panel result-panel">
+          <h2>Latest Result</h2>
+          <div id="loading" class="loading hidden"></div>
+          <div id="resultBox" class="empty-state">Run a manual prediction or upload a CSV.</div>
+        </div>
+
+        <div class="panel chatbot-panel">
+          <h2>AI Explanation Chat</h2>
+          <div id="chatMessages" class="chat-messages">
+            <div class="assistant-message">Ask about the latest prediction, accuracy, confusion matrix, learning curves, or limitations.</div>
+          </div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatQuestion" name="question" placeholder="What does this result mean?" required />
+            <button type="submit">Ask</button>
+          </form>
+        </div>
+      </aside>
+    </section>
+
+    <section class="charts-grid">
+      <div class="panel chart-panel">
+        <h2>Confusion Matrix</h2>
+        <img src="/static/confusion_matrix.png" alt="Confusion matrix chart" />
+      </div>
+      <div class="panel chart-panel">
+        <h2>Learning Curve: Accuracy</h2>
+        <img src="/static/learning_curve_accuracy.png" alt="Learning curve accuracy chart" />
+      </div>
+      <div class="panel chart-panel">
+        <h2>Learning Curve: Loss</h2>
+        <img src="/static/learning_curve_loss.png" alt="Learning curve loss chart" />
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.FEATURE_DEFAULTS = {{ feature_defaults | tojson }};
+  </script>
+  <script src="/static/script.js"></script>
+</body>
+</html>
